@@ -6,10 +6,10 @@ A PHP 8.2 + MySQL web application for managing Men's Salon services, customer ap
 
 ## Live Application
 
-- **Live App URL:** `https://men-salon-management-system.onrender.com/` *(Update after Render deployment if your service URL differs)*
-- **Admin Panel:** `/admin/login.php`
-- **1-Click DB Setup:** `/db_setup.php`
-- **Health Check Endpoint:** `/db_setup.php?health=1`
+- **Live App URL:** `https://men-salon-management-system.onrender.com/`
+- **Admin Panel:** `https://men-salon-management-system.onrender.com/admin/login.php`
+- **1-Click DB Setup:** `https://men-salon-management-system.onrender.com/db_setup.php`
+- **Health Check Endpoint:** `https://men-salon-management-system.onrender.com/db_setup.php?health=1`
 
 ---
 
