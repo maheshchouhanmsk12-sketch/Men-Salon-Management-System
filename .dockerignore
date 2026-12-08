@@ -1,0 +1,9 @@
+.git
+.gitignore
+*.original
+Dockerfile
+start.sh
+render.yaml
+README.md
+.DS_Store
+Thumbs.db
