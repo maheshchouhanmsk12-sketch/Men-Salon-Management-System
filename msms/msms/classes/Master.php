@@ -1,6 +1,6 @@
 <?php
 require_once('../config.php');
-Class Master extends DBConnection {
+class Master extends DBConnection {
 	private $settings;
 	public function __construct(){
 		global $_settings;
@@ -17,33 +17,35 @@ Class Master extends DBConnection {
 			$resp['status'] = 'failed';
 			$resp['error'] = $this->conn->error;
 			return json_encode($resp);
-			exit;
 		}
 	}
 	function save_service(){
-		if(!($this->conn instanceof mysqli)){
+		if(!msms_db_ready($this->conn)){
 			return json_encode(array('status'=>'failed','msg'=>'Database connection unavailable.'));
 		}
 		$resp = array();
 		$id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
 		$name = isset($_POST['name']) ? $this->conn->real_escape_string((string)$_POST['name']) : '';
-		$data = "";
+		$cols = array();
+		$vals = array();
+		$sets = array();
 		foreach($_POST as $k =>$v){
 			if(!in_array($k,array('id'))){
-				if(!is_numeric($v))
-					$v = $this->conn->real_escape_string((string)$v);
-				$safeK = $this->conn->real_escape_string((string)$k);
-				if(!empty($data)) $data .=",";
-				$data .= " `{$safeK}`='{$v}' ";
+				$safeVal = is_numeric($v) ? $v : $this->conn->real_escape_string((string)$v);
+				$safeKey = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$k);
+				if($safeKey === '') continue;
+				$cols[] = "`{$safeKey}`";
+				$vals[] = "'{$safeVal}'";
+				$sets[] = "`{$safeKey}`='{$safeVal}'";
 			}
 		}
 		if(empty($id)){
-			$sql = "INSERT INTO `service_list` set {$data} ";
+			$sql = "INSERT INTO `service_list` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ")";
 		}else{
-			$sql = "UPDATE `service_list` set {$data} where id = '{$id}' ";
+			$sql = "UPDATE `service_list` SET " . implode(', ', $sets) . " WHERE id = '{$id}'";
 		}
 		$checkQry = @$this->conn->query("SELECT * FROM `service_list` where `name`='{$name}' ".($id > 0 ? " and id != '{$id}'" : ""));
-		$check = ($checkQry && $checkQry instanceof mysqli_result) ? $checkQry->num_rows : 0;
+		$check = msms_has_result($checkQry) ? $checkQry->num_rows : 0;
 		if($check > 0){
 			$resp['status'] = 'failed';
 			$resp['msg'] = "Service Name Already Exists.";
@@ -52,6 +54,7 @@ Class Master extends DBConnection {
 			if($save){
 				$rid = !empty($id) ? $id : $this->conn->insert_id;
 				$resp['status'] = 'success';
+				$resp['id'] = $rid;
 				if(empty($id))
 					$resp['msg'] = "Service details was successfully added.";
 				else
@@ -67,8 +70,12 @@ Class Master extends DBConnection {
 		return json_encode($resp);
 	}
 	function delete_service(){
-		extract($_POST);
+		if(!msms_db_ready($this->conn)){
+			return json_encode(array('status'=>'failed','error'=>'Database connection unavailable.'));
+		}
+		$id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
 		$del = $this->conn->query("DELETE FROM `service_list` where id = '{$id}'");
+		$resp = array();
 		if($del){
 			$resp['status'] = 'success';
 			$this->settings->set_flashdata('success',"Service has successfully deleted.");
@@ -77,30 +84,32 @@ Class Master extends DBConnection {
 			$resp['error'] = $this->conn->error;
 		}
 		return json_encode($resp);
-
 	}
 	function save_appointment(){
-		if(!($this->conn instanceof mysqli)){
+		if(!msms_db_ready($this->conn)){
 			return json_encode(array('status'=>'failed','msg'=>'Database connection unavailable.'));
 		}
 		$resp = array();
 		$id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
 		$service_id = isset($_POST['service_id']) && is_array($_POST['service_id']) ? $_POST['service_id'] : array();
 		$cost = isset($_POST['cost']) && is_array($_POST['cost']) ? $_POST['cost'] : array();
-		$data = "";
+		$cols = array();
+		$vals = array();
+		$sets = array();
 		foreach($_POST as $k =>$v){
 			if(!in_array($k,array('id')) && !is_array($_POST[$k])){
-				if(!is_numeric($v))
-					$v = $this->conn->real_escape_string((string)$v);
-				$safeK = $this->conn->real_escape_string((string)$k);
-				if(!empty($data)) $data .=",";
-				$data .= " `{$safeK}`='{$v}' ";
+				$safeVal = is_numeric($v) ? $v : $this->conn->real_escape_string((string)$v);
+				$safeKey = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$k);
+				if($safeKey === '') continue;
+				$cols[] = "`{$safeKey}`";
+				$vals[] = "'{$safeVal}'";
+				$sets[] = "`{$safeKey}`='{$safeVal}'";
 			}
 		}
 		if(empty($id)){
-			$sql = "INSERT INTO `appointment_list` set {$data} ";
+			$sql = "INSERT INTO `appointment_list` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ")";
 		}else{
-			$sql = "UPDATE `appointment_list` set {$data} where id = '{$id}' ";
+			$sql = "UPDATE `appointment_list` SET " . implode(', ', $sets) . " WHERE id = '{$id}'";
 		}
 		$save = $this->conn->query($sql);
 		if($save){
@@ -112,12 +121,14 @@ Class Master extends DBConnection {
 				$resp['msg'] = "Appointment details was successfully updated.";
 			$data = "";
 			foreach($service_id as $k=> $v){
+				$sid = (int)$v;
+				$scost = isset($cost[$k]) ? (float)$cost[$k] : 0;
 				if(!empty($data)) $data .= ", ";
-				$data .= "('$aid', '{$v}', '{$cost[$k]}')";
+				$data .= "('{$aid}', '{$sid}', '{$scost}')";
 			}
 			if(!empty($data)){
-				$this->conn->query("DELETE FROM `appointment_service` where `appointment_id` = '$aid'");
-				$save = $this->conn->query("INSERT INTO `appointment_service` (`appointment_id`, `service_id`, `cost`) VALUES {$data} ");
+				$this->conn->query("DELETE FROM `appointment_service` where `appointment_id` = '{$aid}'");
+				$this->conn->query("INSERT INTO `appointment_service` (`appointment_id`, `service_id`, `cost`) VALUES {$data} ");
 			}
 		}else{
 			$resp['status'] = 'failed';
@@ -129,8 +140,13 @@ Class Master extends DBConnection {
 		return json_encode($resp);
 	}
 	function delete_appointment(){
-		extract($_POST);
+		if(!msms_db_ready($this->conn)){
+			return json_encode(array('status'=>'failed','error'=>'Database connection unavailable.'));
+		}
+		$id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+		@$this->conn->query("DELETE FROM `appointment_service` where `appointment_id` = '{$id}'");
 		$del = $this->conn->query("DELETE FROM `appointment_list` where id = '{$id}'");
+		$resp = array();
 		if($del){
 			$resp['status'] = 'success';
 			$this->settings->set_flashdata('success',"Appointment has successfully deleted.");
@@ -141,8 +157,12 @@ Class Master extends DBConnection {
 		return json_encode($resp);
 	}
 	function verify_appointment(){
-		extract($_POST);
+		if(!msms_db_ready($this->conn)){
+			return json_encode(array('status'=>'failed','error'=>'Database connection unavailable.'));
+		}
+		$id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
 		$update = $this->conn->query("UPDATE `appointment_list` set `status` = 1 where id = '{$id}'");
+		$resp = array();
 		if($update){
 			$resp['status'] = 'success';
 			$this->settings->set_flashdata('success',"Appointment has successfully verified.");
@@ -174,6 +194,6 @@ switch ($action) {
 		echo $Master->verify_appointment();
 	break;
 	default:
-		// echo $sysset->index();
 		break;
 }
+?>

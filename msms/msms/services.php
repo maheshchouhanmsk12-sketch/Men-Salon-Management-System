@@ -17,8 +17,8 @@
     </div>
     <div class="list-group" id="service-list">
     <?php 
-        $service = ($conn instanceof mysqli) ? @$conn->query("SELECT * FROM `service_list` where `status` = 1 order by `name` asc") : false;
-        if($service && $service instanceof mysqli_result):
+        $service = msms_db_ready($conn) ? @$conn->query("SELECT * FROM `service_list` where `status` = 1 order by `name` asc") : false;
+        if(msms_has_result($service)):
         while($row = $service->fetch_assoc()):
     ?>
     <div class="text-decoration-none list-group-item rounded-0 service-item">
@@ -38,7 +38,7 @@
     </div>
     <?php endwhile; ?>
     <?php endif; ?>
-    <?php if(!$service || !($service instanceof mysqli_result) || $service->num_rows < 1): ?>
+    <?php if(!msms_has_result($service) || $service->num_rows < 1): ?>
         <center><span class="text-muted">No Service Listed Yet.</span></center>
     <?php endif; ?>
         <div id="no_result" style="display:none"><center><span class="text-muted">No Service Listed Yet.</span></center></div>

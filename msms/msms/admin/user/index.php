@@ -1,7 +1,7 @@
 <?php 
 $meta = array();
-$user = ($conn instanceof mysqli) ? @$conn->query("SELECT * FROM users where id ='".(int)$_settings->userdata('id')."'") : false;
-if($user && $user instanceof mysqli_result && $user->num_rows > 0){
+$user = msms_db_ready($conn) ? @$conn->query("SELECT * FROM users where id ='".(int)$_settings->userdata('id')."'") : false;
+if(msms_has_result($user) && $user->num_rows > 0){
 	foreach($user->fetch_array() as $k =>$v){
 		$meta[$k] = $v;
 	}

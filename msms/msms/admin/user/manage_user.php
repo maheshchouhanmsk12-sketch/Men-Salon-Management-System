@@ -1,9 +1,9 @@
 
 <?php 
 $meta = array();
-if(isset($_GET['id']) && (int)$_GET['id'] > 0 && $conn instanceof mysqli){
+if(isset($_GET['id']) && (int)$_GET['id'] > 0 && msms_db_ready($conn)){
     $user = @$conn->query("SELECT * FROM users where id ='".(int)$_GET['id']."'");
-    if($user && $user instanceof mysqli_result && $user->num_rows > 0){
+    if(msms_has_result($user) && $user->num_rows > 0){
         foreach($user->fetch_array() as $k =>$v){
             $meta[$k] = $v;
         }

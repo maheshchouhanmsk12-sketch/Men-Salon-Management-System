@@ -9,8 +9,8 @@
             <span class="info-box-text">All Services</span>
             <span class="info-box-number text-right">
                 <?php 
-                    $qry = ($conn instanceof mysqli) ? @$conn->query("SELECT * FROM `service_list` where status = 1") : false;
-                    echo ($qry && $qry instanceof mysqli_result) ? $qry->num_rows : 0;
+                    $qry = msms_db_ready($conn) ? @$conn->query("SELECT * FROM `service_list` where status = 1") : false;
+                    echo msms_has_result($qry) ? $qry->num_rows : 0;
                 ?>
             </span>
             </div>
@@ -25,8 +25,8 @@
             <span class="info-box-text">Pending Request</span>
             <span class="info-box-number text-right">
                 <?php 
-                    $qry = ($conn instanceof mysqli) ? @$conn->query("SELECT * FROM `appointment_list` where `status` = 0") : false;
-                    echo ($qry && $qry instanceof mysqli_result) ? $qry->num_rows : 0;
+                    $qry = msms_db_ready($conn) ? @$conn->query("SELECT * FROM `appointment_list` where `status` = 0") : false;
+                    echo msms_has_result($qry) ? $qry->num_rows : 0;
                 ?>
             </span>
             </div>
@@ -42,8 +42,8 @@
             <span class="info-box-text">Verified Appointment</span>
             <span class="info-box-number text-right">
                 <?php 
-                    $qry = ($conn instanceof mysqli) ? @$conn->query("SELECT * FROM `appointment_list` where `status` = 1") : false;
-                    echo ($qry && $qry instanceof mysqli_result) ? $qry->num_rows : 0;
+                    $qry = msms_db_ready($conn) ? @$conn->query("SELECT * FROM `appointment_list` where `status` = 1") : false;
+                    echo msms_has_result($qry) ? $qry->num_rows : 0;
                 ?>
             </span>
             </div>

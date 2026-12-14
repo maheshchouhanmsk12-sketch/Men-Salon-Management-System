@@ -56,8 +56,8 @@
                             </thead>
                             <tbody>
                             <?php 
-                                $service = ($conn instanceof mysqli) ? @$conn->query("SELECT * FROM `service_list` where `status` = 1 order by `name` asc") : false;
-                                if($service && $service instanceof mysqli_result):
+                                $service = msms_db_ready($conn) ? @$conn->query("SELECT * FROM `service_list` where `status` = 1 order by `name` asc") : false;
+                                if(msms_has_result($service)):
                                 while($row = $service->fetch_assoc()):
                             ?>
                             <tr>

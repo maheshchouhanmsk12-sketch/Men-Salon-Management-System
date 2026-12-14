@@ -16,7 +16,7 @@ class Login extends DBConnection {
 		echo "<h1>Access Denied</h1> <a href='".base_url."'>Go Back.</a>";
 	}
 	public function login(){
-		if (!($this->conn instanceof mysqli) || $this->conn->connect_errno) {
+		if (!msms_db_ready($this->conn)) {
 			return json_encode(array('status'=>'failed','msg'=>'Database connection unavailable. Please run db_setup.php first.'));
 		}
 		$username = isset($_POST['username']) ? $this->conn->real_escape_string((string)$_POST['username']) : '';
@@ -24,7 +24,7 @@ class Login extends DBConnection {
 		$passwordHash = md5($password);
 
 		$qry = @$this->conn->query("SELECT * from users where username = '{$username}' and password = '{$passwordHash}'");
-		if($qry && $qry instanceof mysqli_result && $qry->num_rows > 0){
+		if(msms_has_result($qry) && $qry->num_rows > 0){
 			$res = $qry->fetch_array();
 			if(isset($res['status']) && $res['status'] != 1){
 				return json_encode(array('status'=>'notverified'));
@@ -46,14 +46,14 @@ class Login extends DBConnection {
 		}
 	}
 	function clogin(){
-		if (!($this->conn instanceof mysqli) || $this->conn->connect_errno) {
+		if (!msms_db_ready($this->conn)) {
 			return json_encode(array('status'=>'failed','_error'=>'Database connection unavailable.'));
 		}
 		$email = isset($_POST['email']) ? $this->conn->real_escape_string((string)$_POST['email']) : '';
 		$password = isset($_POST['password']) ? md5((string)$_POST['password']) : '';
 		$qry = @$this->conn->query("SELECT *,concat(lastname,', ',firstname,' ',middlename) as fullname from clients where email = '{$email}' and `password` = '{$password}' ");
 		$resp = array();
-		if($qry && $qry instanceof mysqli_result && $qry->num_rows > 0){
+		if(msms_has_result($qry) && $qry->num_rows > 0){
 			foreach($qry->fetch_array() as $k => $v){
 				if(!is_numeric($k)){
 					$this->settings->set_userdata($k,$v);

@@ -46,8 +46,8 @@
 				<tbody>
 					<?php 
 						$i = 1;
-						$qry = ($conn instanceof mysqli) ? @$conn->query("SELECT *,concat(firstname,' ',lastname) as name from `users` where id != '1' order by concat(firstname,' ',lastname) asc ") : false;
-						if($qry && $qry instanceof mysqli_result):
+						$qry = msms_db_ready($conn) ? @$conn->query("SELECT *,concat(firstname,' ',lastname) as name from `users` where id != '1' order by concat(firstname,' ',lastname) asc ") : false;
+						if(msms_has_result($qry)):
 						while($row = $qry->fetch_assoc()):
 					?>
 						<tr>

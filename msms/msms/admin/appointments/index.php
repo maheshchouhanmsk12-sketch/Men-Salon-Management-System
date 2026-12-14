@@ -36,8 +36,8 @@
 				<tbody>
 					<?php 
 						$i = 1;
-						$qry = ($conn instanceof mysqli) ? @$conn->query("SELECT * from `appointment_list` order by `status` asc,unix_timestamp(`date_created`)") : false;
-						if($qry && $qry instanceof mysqli_result):
+						$qry = msms_db_ready($conn) ? @$conn->query("SELECT * from `appointment_list` order by `status` asc, `date_created` asc") : false;
+						if(msms_has_result($qry)):
 						while($row = $qry->fetch_assoc()):
 						
 					?>

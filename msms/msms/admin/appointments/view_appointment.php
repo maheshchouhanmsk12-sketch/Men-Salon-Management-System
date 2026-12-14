@@ -1,9 +1,9 @@
 <?php
 require_once('../../config.php');
-if(isset($_GET['id']) && $conn instanceof mysqli){
+if(isset($_GET['id']) && msms_db_ready($conn)){
     $safeId = (int)$_GET['id'];
     $qry = @$conn->query("SELECT * FROM `appointment_list` where id = '{$safeId}'");
-    if($qry && $qry instanceof mysqli_result && $qry->num_rows > 0){
+    if(msms_has_result($qry) && $qry->num_rows > 0){
         $res = $qry->fetch_array();
         foreach($res as $k => $v){
             if(!is_numeric($k))
@@ -70,8 +70,8 @@ if(isset($_GET['id']) && $conn instanceof mysqli){
             </thead>
             <tbody>
                 <?php 
-                $appointment = (isset($id) && $conn instanceof mysqli) ? @$conn->query("SELECT a.*,s.name FROM `appointment_service` a inner join service_list s on a.service_id = s.id where a.appointment_id = '{$id}' ") : false;
-                if($appointment && $appointment instanceof mysqli_result):
+                $appointment = (isset($id) && msms_db_ready($conn)) ? @$conn->query("SELECT a.*,s.name FROM `appointment_service` a inner join service_list s on a.service_id = s.id where a.appointment_id = '{$id}' ") : false;
+                if(msms_has_result($appointment)):
                 while($row = $appointment->fetch_assoc()):
                 ?>
                     <tr>
